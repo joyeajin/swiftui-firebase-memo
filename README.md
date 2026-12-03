@@ -77,11 +77,21 @@ service cloud.firestore {
 - **원인:** `onDelete`는 `List` 안의 `ForEach`에서만 동작합니다.
 - **해결:** 메모 목록을 `List`로 바꾸고 `onDelete`에서 Firestore 문서를 삭제하도록 연결했습니다. 현재는 `ScrollView` 안에 높이를 고정한 `List`를 두는 구조입니다.
 
+### 5. 회원가입 시 `ERROR_INTERNAL_ERROR (17999)` / API 키 차단
+- **증상:** 회원가입 시 `FIRAuthErrorDomain Code=17999`가 발생했습니다. 에러 상세에는 `API_KEY_IOS_APP_BLOCKED`와 `Requests from this iOS client application ... are blocked`가 찍혔습니다.
+- **원인:** Google Cloud 콘솔에서 API 키의 애플리케이션 제한(iOS 앱)에 등록된 Bundle ID가 앱의 실제 Bundle ID와 달랐습니다. 허용 목록에 없는 Bundle ID의 요청이라 Identity Toolkit API가 요청을 차단했습니다.
+- **해결 과정:**
+  1. `print(error)`로 에러 상세를 출력해 `reason`과 `message`를 확인했습니다.
+  2. Xcode의 Bundle Identifier, `GoogleService-Info.plist`의 `BUNDLE_ID`, Firebase 콘솔, Google Cloud API 키 제한의 값을 비교했습니다.
+  3. Google Cloud의 허용 Bundle ID를 앱의 실제 값(`com.yeajin.studyapp`)으로 수정해 해결했습니다.
+- **배운 점:** Firebase의 `internal error`는 원인이 한 줄로 나오지 않으므로 에러 객체를 그대로 출력해 상세 응답을 확인해야 합니다. Bundle ID는 Xcode, plist, Firebase 콘솔, Google Cloud API 키 제한이 모두 같아야 합니다.
+
 ## 배운 점
 
 - Firestore는 코드의 `collection/document` 체인이 곧 데이터 경로가 되며, 보안 규칙도 그 경로에 맞춰야 한다.
 - 실시간 리스너는 에러 처리를 꼭 넣어야 원인을 찾을 수 있다.
 - 비동기 콜백에서 UI 상태를 바꿀 때는 스레드에 의존하지 말고 UI 상태 변경은 메인 큐에서 처리한다
+- 인증 관련 에러는 코드뿐 아니라 Bundle ID, API 키 제한 같은 프로젝트 설정도 함께 확인해야 한다.
 
 ## 실행 방법
 

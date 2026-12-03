@@ -1,4 +1,4 @@
-# Study - Firebase 메모 앱 (SwiftUI)
+# Firebase 메모 앱 (SwiftUI)
 
 SwiftUI와 Firebase로 만든 iOS 메모 앱입니다.
 이메일/비밀번호 로그인, 인증 메일 발송, 인증 상태 확인과 Firestore 실시간 동기화를 직접 구현하며 Firebase 연동 과정을 학습했습니다.

@@ -67,19 +67,24 @@ struct SignUpView: View {
         }
 
         Auth.auth().createUser(withEmail: email, password: password) { result, error in
-            if let error = error {
-                message = "회원가입 실패: \(error.localizedDescription)"
-            } else {
-                Auth.auth().currentUser?.sendEmailVerification{ error in
-                    if let error = error{
-                        message = "인증 메일 전송 실패 : \(error.localizedDescription)"
-                    }else{
-                        message = "회원가입 성공! 인증메일 보냈음."
+            DispatchQueue.main.async {
+                if let error = error {
+                    print("signUp error:", error)
+                    message = "회원가입 실패: \(error.localizedDescription)"
+                } else {
+                    Auth.auth().currentUser?.sendEmailVerification { error in
+                        DispatchQueue.main.async {
+                            if let error = error {
+                                message = "인증 메일 전송 실패 : \(error.localizedDescription)"
+                            } else {
+                                message = "회원가입 성공! 인증메일 보냈음."
+                            }
+                        }
                     }
-                }
-                
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    dismiss()
+
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                        dismiss()
+                    }
                 }
             }
         }

@@ -65,10 +65,12 @@ struct LoginView: View {
 
     private func login() {
         Auth.auth().signIn(withEmail: email, password: password) { _, error in
-            if let error = error {
-                message = "로그인 실패: \(error.localizedDescription)"
-            } else {
-                message = "로그인 성공!"
+            DispatchQueue.main.async {
+                if let error = error {
+                    message = "로그인 실패: \(error.localizedDescription)"
+                } else {
+                    message = "로그인 성공!"
+                }
             }
         }
     }
